@@ -3,7 +3,9 @@
 
 Writes the chosen omelette recipe to /output/entry.txt (or
 $MAKEFUN_OUTPUT_DIR/entry.txt). Gate: 1-1000 UTF-8 characters,
-not whitespace-only. Output is deterministic, no trailing newline.
+not whitespace-only. The recipe is a single paragraph, so an
+embedded newline would mean a broken entry. Output is
+deterministic, no trailing newline.
 """
 import os
 import sys
@@ -13,16 +15,20 @@ ENTRY = "The Golden Three-Egg Omelette — Ingredients: 3 large eggs, 1 tbsp but
 
 def main():
     text = ENTRY
-    # Gate validation before writing (1-1000 chars, not whitespace-only).
+    # Gate validation before writing:
+    #  - 1-1000 UTF-8 characters, not whitespace-only (competition gate)
+    #  - a single paragraph: no embedded newline characters
     if not 1 <= len(text) <= 1000:
         sys.exit("entry length %d outside 1-1000" % len(text))
     if not text.strip():
         sys.exit("entry is whitespace-only")
+    if "\n" in text or "\r" in text:
+        sys.exit("entry must be a single paragraph")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
+        f.write(text)
     os.chmod(path, 0o644)
 
 
